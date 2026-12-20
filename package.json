@@ -1,0 +1,17 @@
+{
+ "name": "chainlymarketplace-platform",
+ "version": "1.0.0",
+ "description": "ChainlyMarketplace \u2014 e-commerce ekosistem Chainly: katalog, keranjang, checkout Virtual Account ChainlyBank dan saldo ChainlyPay, lacak pesanan, mode penjual, dashboard grafik. Satu akun ChainlySSO.",
+ "main": "server.js",
+ "type": "commonjs",
+ "license": "MIT",
+ "author": "Zico Marchellino Sinaga",
+ "engines": {
+  "node": ">=18"
+ },
+ "scripts": {
+  "start": "node server.js",
+  "dev": "node --watch server.js",
+  "test": "node --test tests/*.test.js"
+ }
+}

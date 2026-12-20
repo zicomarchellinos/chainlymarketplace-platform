@@ -1,0 +1,18 @@
+"use strict";const test=require("node:test");const assert=require("node:assert");
+const {createStore}=require("../src/store");
+test("order creates VA 8808 with unique code",()=>{const s=createStore();
+ const o=s.createOrder([{id:"p1",price:100000,qty:2}]);assert.ok(o.va.startsWith("8808"));
+ assert.strictEqual(o.amount,200000+15000+o.unique);assert.strictEqual(o.status,"waiting")});
+test("free shipping above 500k",()=>{const s=createStore();
+ assert.strictEqual(s.createOrder([{price:600000,qty:1}]).shipping,0)});
+test("pay VA flips order to processing, idempotent",()=>{const s=createStore();
+ const o=s.createOrder([{price:50000,qty:1}]);const r=s.payVa(o.va,"CB1");
+ assert.strictEqual(r.order.status,"processing");assert.strictEqual(s.payVa(o.va,"CB1").duplicate,true)});
+test("expired VA rejected",()=>{const s=createStore();const o=s.createOrder([{price:50000,qty:1}],"va",1000);
+ assert.throws(()=>s.payVa(o.va,"CB1",1000+3*3600*1000),/expired/)});
+test("cancel releases VA",()=>{const s=createStore();const o=s.createOrder([{price:50000,qty:1}]);
+ assert.ok(s.cancelOrder(o.id));assert.strictEqual(s.getVa(o.va).status,"cancelled")});
+test("empty cart rejected",()=>{assert.throws(()=>createStore().createOrder([]),/empty/)});
+test("stats omzet only paid",()=>{const s=createStore();const a=s.createOrder([{price:100000,qty:1}]);
+ s.createOrder([{price:100000,qty:1}]);s.payVa(a.va,"CB1");assert.strictEqual(s.stats().waiting,1);
+ assert.ok(s.stats().omzet>100000)});
